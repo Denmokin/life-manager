@@ -1,4 +1,4 @@
--- Life Manager cloud storage. One user, one table.
+-- Quiet Brain cloud storage. One user, one table.
 -- Only the Edge Function (service role) touches it: RLS on, no policies,
 -- and the functions below are not callable by anon/authenticated.
 

@@ -104,7 +104,7 @@ if (existsSync(dist)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Life Manager API on http://localhost:${PORT}  (AI ${aiEnabled ? "on" : "off: using rules"})`);
+  console.log(`Quiet Brain API on http://localhost:${PORT}  (AI ${aiEnabled ? "on" : "off: using rules"})`);
   sortPending();
 });
 

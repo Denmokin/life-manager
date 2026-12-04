@@ -1,4 +1,4 @@
-# Life Manager: stage 1 (Dump + Right Now)
+# Quiet Brain: stage 1 (Dump + Right Now)
 
 Dump everything in, the robot sorts it, you see one thing to do.
 

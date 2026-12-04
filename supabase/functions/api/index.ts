@@ -1,4 +1,4 @@
-// Life Manager cloud API (Supabase Edge Function, Deno).
+// Quiet Brain cloud API (Supabase Edge Function, Deno).
 // Same routes as the local server: POST /sync, POST /breakdown, GET /health.
 // The shared code is copied into ./_shared at deploy time (see scripts/deploy-function.mjs).
 import { createClient } from "@supabase/supabase-js";
