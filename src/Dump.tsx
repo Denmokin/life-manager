@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "../shared/types.ts";
 import { capture, useStore } from "./store.ts";
-import { KindChip } from "./bits.tsx";
+import { KindChip, Top } from "./bits.tsx";
+import { IconMic } from "./icons.tsx";
 
 // Minimal typing for the Web Speech API (not in every TS DOM lib).
 interface Recognition {
@@ -66,14 +67,16 @@ export function Dump() {
   }
 
   return (
-    <section className="dump">
-      <h1 className="quiet-title">What's on your mind?</h1>
-      <div className="dump-box">
+    <section>
+      <Top title={<h1 className="top-title">Dump</h1>} />
+      <div className="q-card dump-box">
         <textarea
           ref={boxRef}
+          className="dump-input"
           value={text}
           rows={3}
-          placeholder="Anything. Messy is fine. Enter to save."
+          aria-label="What is on your mind"
+          placeholder="Anything. Messy is fine. Enter saves."
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -84,23 +87,26 @@ export function Dump() {
         />
         <div className="dump-actions">
           {SpeechCtor && (
-            <button className={`ghost ${listening ? "listening" : ""}`} onClick={toggleVoice}>
-              {listening ? "Listening… tap to stop" : "Speak"}
+            <button className="q-btn" onClick={toggleVoice} aria-pressed={listening}>
+              <IconMic size={20} />
+              {listening ? "Listening. Tap to stop" : "Speak"}
             </button>
           )}
-          <button className="primary" onClick={save} disabled={!text.trim()}>
+          <button className="q-btn is-primary" onClick={save} disabled={!text.trim()}>
             Save
           </button>
         </div>
       </div>
-      <p className="hint">One thought per line, or several in one line. The robot sorts it out.</p>
+      <p className="q-hint">One thought per line, or several in one line. It gets sorted for you.</p>
 
       {shown.length > 0 && (
-        <ul className="just-saved">
+        <ul className="q-list">
           {shown.map((it) => (
-            <li key={it.id}>
-              <span>{it.title}</span>
-              {it.kind ? <KindChip kind={it.kind} /> : <span className="sorting">sorting…</span>}
+            <li key={it.id} className="q-row">
+              <span className="q-row-text">
+                <span className="q-row-title wrap">{it.title}</span>
+              </span>
+              {it.kind ? <KindChip kind={it.kind} /> : <span className="q-chip is-info">Sorting</span>}
             </li>
           ))}
         </ul>

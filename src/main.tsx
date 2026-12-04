@@ -2,6 +2,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { startSync } from "./store.ts";
+import "@fontsource/outfit/300.css";
+import "@fontsource/outfit/500.css";
+import "@fontsource/outfit/600.css";
+import "@fontsource/figtree/400.css";
+import "@fontsource/figtree/500.css";
+import "@fontsource/figtree/600.css";
+import "./quiet/tokens.css";
+import "./quiet/components.css";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(

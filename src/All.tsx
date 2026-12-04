@@ -1,10 +1,18 @@
 import { useState } from "react";
 import type { Energy, Importance, Item, Kind } from "../shared/types.ts";
 import { isToday } from "./picker.ts";
-import { getToken, reopen, setToken, update, useStore } from "./store.ts";
-import { KIND_LABEL, metaLine } from "./bits.tsx";
+import { getToken, reopen, setToken, update, useStore, type SyncState } from "./store.ts";
+import { HoldButton, KIND_LABEL, metaLine, Top } from "./bits.tsx";
+import { IconChevron } from "./icons.tsx";
 
 const ORDER: Kind[] = ["task", "people", "hobby", "rest", "someday"];
+const GROUP_LABEL: Record<Kind, string> = {
+  task: "Tasks",
+  people: "People",
+  hobby: "Hobbies",
+  rest: "Rest",
+  someday: "Someday",
+};
 
 export function All() {
   const { items, sync, aiEnabled } = useStore();
@@ -16,61 +24,75 @@ export function All() {
   const unsorted = live.filter((it) => it.kind === null);
 
   const row = (it: Item) => (
-    <li key={it.id} className={open === it.id ? "open" : ""}>
-      <button className="row" onClick={() => setOpen(open === it.id ? null : it.id)}>
-        <span className="row-title">{it.title}</span>
-        <span className="muted small">{it.kind ? metaLine(it) : "sorting…"}</span>
+    <li key={it.id} className={open === it.id ? "is-open" : ""}>
+      <button className="q-row" aria-expanded={open === it.id} onClick={() => setOpen(open === it.id ? null : it.id)}>
+        <span className="q-row-text">
+          <span className="q-row-title wrap">{it.title}</span>
+          <span className="q-row-sub">{it.kind ? metaLine(it) : "Sorting"}</span>
+        </span>
+        <IconChevron size={20} className="chev" />
       </button>
       {open === it.id && <Editor item={it} close={() => setOpen(null)} />}
     </li>
   );
 
   return (
-    <section className="all">
+    <section>
+      <Top title={<h1 className="top-title">Everything</h1>} />
+
       {unsorted.length > 0 && (
         <>
-          <h2>Being sorted</h2>
-          <ul className="list">{unsorted.map(row)}</ul>
+          <h2 className="q-group-label">Being sorted</h2>
+          <ul className="q-list">{unsorted.map(row)}</ul>
         </>
       )}
       {ORDER.map((kind) => {
         const list = live
           .filter((it) => it.kind === kind)
-          .sort((a, b) => (a.due ?? "9999") .localeCompare(b.due ?? "9999") || a.createdAt.localeCompare(b.createdAt));
+          .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.createdAt.localeCompare(b.createdAt));
         if (!list.length) return null;
         return (
-          <div key={kind}>
-            <h2>
-              {KIND_LABEL[kind]} <span className="muted small">{list.length}</span>
+          <div key={kind} style={{ display: "grid", gap: "var(--space-2)" }}>
+            <h2 className="q-group-label">
+              {GROUP_LABEL[kind]} <span className="caption">{list.length}</span>
             </h2>
-            <ul className="list">{list.map(row)}</ul>
+            <ul className="q-list">{list.map(row)}</ul>
           </div>
         );
       })}
-      {live.length === 0 && <p className="muted">Nothing here yet. Everything you dump shows up here.</p>}
+      {live.length === 0 && (
+        <div className="q-card">
+          <p className="q-hint" style={{ margin: 0 }}>
+            Nothing here yet. Everything you dump shows up here.
+          </p>
+        </div>
+      )}
 
       {doneToday.length > 0 && (
-        <>
-          <h2>
-            <button className="link" onClick={() => setShowDone((s) => !s)}>
-              Done today ({doneToday.length}) {showDone ? "▾" : "▸"}
+        <ul className={`q-list is-done`}>
+          <li className={showDone ? "is-open" : ""}>
+            <button className="q-row" aria-expanded={showDone} onClick={() => setShowDone((s) => !s)}>
+              <span className="q-row-text">
+                <span className="q-row-title" style={{ textDecoration: "none", color: "var(--ink)" }}>
+                  Done today
+                </span>
+                <span className="q-row-sub">{doneToday.length} finished</span>
+              </span>
+              <IconChevron size={20} className="chev" />
             </button>
-          </h2>
-          {showDone && (
-            <ul className="list done">
-              {doneToday.map((it) => (
-                <li key={it.id}>
-                  <div className="row">
-                    <span className="row-title">{it.title}</span>
-                    <button className="link small" onClick={() => reopen(it.id)}>
-                      Undo
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+          </li>
+          {showDone &&
+            doneToday.map((it) => (
+              <li key={it.id} className="q-row">
+                <span className="q-row-text">
+                  <span className="q-row-title wrap">{it.title}</span>
+                </span>
+                <button className="q-btn is-sm is-ghost" onClick={() => reopen(it.id)}>
+                  Undo
+                </button>
+              </li>
+            ))}
+        </ul>
       )}
 
       <Settings sync={sync} aiEnabled={aiEnabled} />
@@ -93,88 +115,126 @@ function Editor({ item, close }: { item: Item; close: () => void }) {
     });
     close();
   };
+  const markDone = () => {
+    update(item.id, { status: "done", doneAt: new Date().toISOString() });
+    close();
+  };
+  const remove = () => {
+    update(item.id, { deleted: true });
+    close();
+  };
 
   return (
     <div className="editor">
-      <input value={draft.title} onChange={(e) => set("title", e.target.value)} aria-label="Title" />
+      <label className="q-field">
+        <span className="q-label">Title</span>
+        <span className="q-input">
+          <input value={draft.title} onChange={(e) => set("title", e.target.value)} />
+        </span>
+      </label>
       <div className="editor-grid">
-        <label>
-          Kind
-          <select value={draft.kind ?? "task"} onChange={(e) => set("kind", e.target.value as Kind)}>
-            {ORDER.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABEL[k]}
-              </option>
-            ))}
-          </select>
+        <label className="q-field">
+          <span className="q-label">Kind</span>
+          <span className="q-input">
+            <select value={draft.kind ?? "task"} onChange={(e) => set("kind", e.target.value as Kind)}>
+              {ORDER.map((k) => (
+                <option key={k} value={k}>
+                  {KIND_LABEL[k]}
+                </option>
+              ))}
+            </select>
+          </span>
         </label>
-        <label>
-          Minutes
-          <input
-            type="number"
-            min={1}
-            value={draft.minutes}
-            onChange={(e) => set("minutes", Math.max(1, Number(e.target.value) || 1))}
-          />
+        <label className="q-field">
+          <span className="q-label">Minutes</span>
+          <span className="q-input">
+            <input
+              type="number"
+              min={1}
+              value={draft.minutes}
+              onChange={(e) => set("minutes", Math.max(1, Number(e.target.value) || 1))}
+            />
+          </span>
         </label>
-        <label>
-          Due
-          <input type="date" value={draft.due ?? ""} onChange={(e) => set("due", e.target.value || null)} />
+        <label className="q-field">
+          <span className="q-label">Due</span>
+          <span className="q-input">
+            <input type="date" value={draft.due ?? ""} onChange={(e) => set("due", e.target.value || null)} />
+          </span>
         </label>
-        <label>
-          Energy
-          <select value={draft.energy} onChange={(e) => set("energy", e.target.value as Energy)}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+        <label className="q-field">
+          <span className="q-label">Energy needed</span>
+          <span className="q-input">
+            <select value={draft.energy} onChange={(e) => set("energy", e.target.value as Energy)}>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </span>
         </label>
-        <label>
-          Importance
-          <select value={draft.importance} onChange={(e) => set("importance", e.target.value as Importance)}>
-            <option value="low">Low</option>
-            <option value="normal">Normal</option>
-            <option value="high">High</option>
-          </select>
+        <label className="q-field">
+          <span className="q-label">Importance</span>
+          <span className="q-input">
+            <select value={draft.importance} onChange={(e) => set("importance", e.target.value as Importance)}>
+              <option value="low">Low</option>
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+            </select>
+          </span>
         </label>
       </div>
       <div className="editor-actions">
-        <button className="primary" onClick={save}>
-          Save
+        <button className="q-btn is-primary" onClick={save}>
+          Save changes
         </button>
-        <button className="ghost" onClick={() => (update(item.id, { status: "done", doneAt: new Date().toISOString() }), close())}>
-          Done
+        <button className="q-btn" onClick={markDone}>
+          Mark done
         </button>
-        <button className="ghost" onClick={() => (update(item.id, { deleted: true }), close())}>
-          Delete
-        </button>
+        <HoldButton onConfirm={remove}>Hold to delete</HoldButton>
       </div>
     </div>
   );
 }
 
-function Settings({ sync, aiEnabled }: { sync: string; aiEnabled: boolean }) {
+const SYNC_PILL: Record<SyncState, { cls: string; text: string }> = {
+  ok: { cls: "is-ok", text: "Synced" },
+  syncing: { cls: "", text: "Syncing" },
+  offline: { cls: "", text: "Offline. Saved on this device" },
+  "needs-token": { cls: "is-off", text: "Passphrase needed" },
+};
+
+function Settings({ sync, aiEnabled }: { sync: SyncState; aiEnabled: boolean }) {
   const [token, setTokenDraft] = useState(getToken());
-  const status =
-    sync === "ok"
-      ? "Synced"
-      : sync === "offline"
-        ? "Offline. Everything is saved on this device and syncs later."
-        : sync === "needs-token"
-          ? "The server needs the app token."
-          : "Syncing…";
+  const pill = SYNC_PILL[sync];
   return (
-    <details className="settings" open={sync === "needs-token"}>
-      <summary>Settings</summary>
-      <p className="small">{status}</p>
-      <p className="small">AI sorting: {aiEnabled ? "on" : "off (simple rules for now)"}</p>
-      <label className="small">
-        App token
-        <input type="password" value={token} onChange={(e) => setTokenDraft(e.target.value)} />
-      </label>
-      <button className="ghost" onClick={() => setToken(token)}>
-        Save token
-      </button>
-    </details>
+    <div className="q-card settings">
+      <h2 className="q-card-title">Settings</h2>
+      <div className="settings-row">
+        <span className={`q-pill ${pill.cls}`}>{pill.text}</span>
+        <span className="q-pill">{aiEnabled ? "AI sorting on" : "AI sorting off. Simple rules for now"}</span>
+      </div>
+      <form
+        className="passphrase-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setToken(token.trim());
+        }}
+      >
+        <label className="q-field">
+          <span className="q-label">App passphrase</span>
+          <span className="q-input">
+            <input
+              type="password"
+              value={token}
+              autoComplete="current-password"
+              onChange={(e) => setTokenDraft(e.target.value)}
+            />
+          </span>
+        </label>
+        <button className="q-btn" type="submit">
+          Save passphrase
+        </button>
+      </form>
+    </div>
   );
 }

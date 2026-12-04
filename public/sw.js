@@ -2,7 +2,7 @@
 // API calls are never cached; the app keeps its own data in localStorage.
 // Paths are relative to the worker's scope, so it works at "/" and at "/life-manager/".
 // Bump when cached shell files (like the manifest) change, so devices drop the old copy.
-const CACHE = "lm-shell-v3";
+const CACHE = "lm-shell-v4";
 const SCOPE = self.registration.scope; // e.g. https://denmokin.github.io/life-manager/
 
 self.addEventListener("install", (event) => {

@@ -8,11 +8,14 @@
     "build": "tsc --noEmit && vite build",
     "build:pages": "tsc --noEmit && vite build --mode pages --base=/life-manager/",
     "deploy:function": "node scripts/deploy-function.mjs",
+    "sync:design": "cp ../quiet-design/exports/quiet-tokens.css src/quiet/tokens.css && cp ../quiet-design/design-system/components/bundle.css src/quiet/components.css",
     "start": "node --env-file-if-exists=.env server/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0",
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
     "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

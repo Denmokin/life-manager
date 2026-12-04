@@ -3,6 +3,14 @@ import { Now } from "./Now.tsx";
 import { Dump } from "./Dump.tsx";
 import { All } from "./All.tsx";
 import { setToken, useStore } from "./store.ts";
+import { IconList, IconNow, IconPlus } from "./icons.tsx";
+
+type Tab = "now" | "dump" | "all";
+
+function tabFromHash(): Tab {
+  const h = location.hash.replace("#", "");
+  return h === "dump" || h === "all" ? h : "now";
+}
 
 /** Shown on every screen until the passphrase matches the server's APP_TOKEN. */
 function PassphraseGate() {
@@ -11,28 +19,37 @@ function PassphraseGate() {
   if (sync !== "needs-token") return null;
   return (
     <form
-      className="gate"
+      className="q-card"
+      style={{ display: "grid", gap: "var(--space-3)" }}
       onSubmit={(e) => {
         e.preventDefault();
         if (value.trim()) setToken(value.trim());
       }}
     >
-      <p>
-        <strong>Enter your app passphrase</strong> to sync. Your dumps are safe on this device meanwhile.
-      </p>
-      <input type="password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="current-password" />
-      <button className="primary" type="submit">
-        Unlock
-      </button>
+      <div className="q-banner is-info">
+        <div className="q-banner-text">
+          <span className="q-banner-title">Enter your passphrase to sync</span>
+          <span className="q-banner-sub">Your dumps are safe on this device meanwhile.</span>
+        </div>
+      </div>
+      <div className="passphrase-form">
+        <label className="q-field">
+          <span className="q-label">App passphrase</span>
+          <span className="q-input">
+            <input
+              type="password"
+              value={value}
+              autoComplete="current-password"
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </span>
+        </label>
+        <button className="q-btn is-primary" type="submit">
+          Unlock
+        </button>
+      </div>
     </form>
   );
-}
-
-type Tab = "now" | "dump" | "all";
-
-function tabFromHash(): Tab {
-  const h = location.hash.replace("#", "");
-  return h === "dump" || h === "all" ? h : "now";
 }
 
 export function App() {
@@ -62,24 +79,25 @@ export function App() {
     };
   }, [tab]);
 
+  const navItem = (t: Tab, label: string, icon: React.ReactNode) => (
+    <button className="q-nav-item" aria-current={tab === t ? "page" : undefined} onClick={() => go(t)}>
+      <span className="q-nav-ind">{icon}</span>
+      {label}
+    </button>
+  );
+
   return (
-    <div className="app">
+    <div className="q app">
       <main>
         <PassphraseGate />
         {tab === "now" && <Now goDump={() => go("dump")} />}
         {tab === "dump" && <Dump />}
         {tab === "all" && <All />}
       </main>
-      <nav className="tabs">
-        <button className={tab === "now" ? "active" : ""} onClick={() => go("now")}>
-          Now
-        </button>
-        <button className={`dump-tab ${tab === "dump" ? "active" : ""}`} onClick={() => go("dump")}>
-          + Dump
-        </button>
-        <button className={tab === "all" ? "active" : ""} onClick={() => go("all")}>
-          All
-        </button>
+      <nav className="q-nav tabs" aria-label="Screens">
+        {navItem("now", "Now", <IconNow />)}
+        {navItem("dump", "Dump", <IconPlus />)}
+        {navItem("all", "Everything", <IconList />)}
       </nav>
     </div>
   );

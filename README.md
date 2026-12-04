@@ -76,6 +76,16 @@ bindd = SUPER ALT, D, Life dump, exec, omarchy-launch-webapp "http://localhost:8
 
 On Android, long-press the installed app icon for a "Quick dump" shortcut.
 
+## The look
+
+Quiet Brain follows the Quiet design system (`~/Projects/quiet-design`): dark first, Outfit and Figtree, one orange accent per screen.
+
+- `src/quiet/tokens.css` and `src/quiet/components.css` are copies of the design system's exported tokens and component styles. Don't edit them here. After changing the design system, run `npm run sync:design`.
+- `src/styles.css` is only this app's layout on top of those.
+- `src/icons.tsx` holds the icons: Quiet icons first, Tabler outline for the rest.
+- `public/icon.svg` is the app mark, drawn on the family's logo grid: a brain outline, with the needle as the line down the middle.
+- Fonts are bundled with the app (no requests to Google), so they also work offline.
+
 ## How it's built
 
 | Part | Where |
